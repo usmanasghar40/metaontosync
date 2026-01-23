@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MetaOntoSync</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 24px; color: #222; }
+      header { margin-bottom: 20px; }
+      nav a { margin-right: 12px; text-decoration: none; color: #0b5fff; }
+      table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+      th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
+      .muted { color: #666; font-size: 0.9em; }
+      .badge { background: #f1f1f1; border-radius: 4px; padding: 2px 6px; }
+      form { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+      input, select { padding: 6px 8px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/api/ontologies">API</a>
+      </nav>
+      <h1>MetaOntoSync</h1>
+      <div class="muted">Ontology metadata registry</div>
+    </header>
+    {% block content %}{% endblock %}
+  </body>
+</html>

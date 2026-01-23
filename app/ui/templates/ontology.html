@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+  {% if ontology %}
+    <h2>{{ ontology.title or ontology.uri }}</h2>
+    <p class="muted">{{ ontology.description or "" }}</p>
+    <ul>
+      <li><strong>Source:</strong> {{ ontology.source }}</li>
+      <li><strong>Source ID:</strong> {{ ontology.source_id }}</li>
+      <li><strong>URI:</strong> {{ ontology.uri or "-" }}</li>
+      <li><strong>Homepage:</strong> {{ ontology.homepage or "-" }}</li>
+      <li><strong>Version:</strong> {{ ontology.version or "-" }}</li>
+      <li><strong>License:</strong> {{ ontology.license or "-" }}</li>
+      <li><strong>Prefix:</strong> {{ ontology.prefix or "-" }}</li>
+      <li><strong>Namespace:</strong> {{ ontology.namespace or "-" }}</li>
+    </ul>
+  {% else %}
+    <p>Ontology not found.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+  <form method="get">
+    <input type="text" name="q" placeholder="Search title or description" value="{{ q }}" />
+    <select name="source">
+      <option value="">All sources</option>
+      {% for item in sources %}
+        <option value="{{ item }}" {% if item == source %}selected{% endif %}>{{ item }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Filter</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Source</th>
+        <th>Prefix</th>
+        <th>Version</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ontology in ontologies %}
+        <tr>
+          <td>
+            <a href="/ontologies/{{ ontology.id }}">{{ ontology.title or ontology.uri }}</a>
+            <div class="muted">{{ ontology.description or "" }}</div>
+          </td>
+          <td><span class="badge">{{ ontology.source }}</span></td>
+          <td>{{ ontology.prefix or "-" }}</td>
+          <td>{{ ontology.version or "-" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}
