@@ -1,8 +1,10 @@
 import hashlib
 import json
+import logging
 from datetime import datetime
 from typing import Dict, Iterable, List, Optional
 
+import requests
 from sqlalchemy import select
 
 from app.db import SessionLocal, engine
@@ -11,6 +13,16 @@ from app.services.harvest.lov import fetch_lov
 from app.services.harvest.obo import fetch_obo
 from app.services.harvest.sparql import fetch_wikidata
 from app.services.normalize import normalize_lov, normalize_obo, normalize_wikidata
+
+
+logger = logging.getLogger(__name__)
+
+# source name -> (fetch raw records, map one record to the shared schema)
+SOURCES = {
+    "obo": (fetch_obo, normalize_obo),
+    "lov": (fetch_lov, normalize_lov),
+    "wikidata": (fetch_wikidata, normalize_wikidata),
+}
 
 
 def _hash_payload(payload: Dict[str, str]) -> str:
@@ -104,11 +116,11 @@ def _upsert_ontologies(records: Iterable[Dict[str, str]], source: str) -> Dict[s
     return {"created": created, "updated": updated, "unchanged": unchanged, "total": created + updated + unchanged}
 
 
-def run_sync(sources: Optional[List[str]] = None) -> Dict[str, Dict[str, int]]:
+def run_sync(sources: Optional[List[str]] = None) -> Dict[str, Dict]:
     Base.metadata.create_all(engine)
 
-    sources = sources or ["obo", "lov", "wikidata"]
-    stats: Dict[str, Dict[str, int]] = {}
+    sources = sources or list(SOURCES)
+    stats: Dict[str, Dict] = {}
 
     with SessionLocal() as session:
         sync_run = SyncRun(started_at=datetime.utcnow(), source=",".join(sources))
@@ -117,13 +129,17 @@ def run_sync(sources: Optional[List[str]] = None) -> Dict[str, Dict[str, int]]:
         sync_run_id = sync_run.id
 
     for source in sources:
-        if source == "obo":
-            records = [normalize_obo(item) for item in fetch_obo()]
-        elif source == "lov":
-            records = [normalize_lov(item) for item in fetch_lov()]
-        elif source == "wikidata":
-            records = [normalize_wikidata(item) for item in fetch_wikidata()]
-        else:
+        if source not in SOURCES:
+            continue
+        fetch, normalize = SOURCES[source]
+
+        # One unavailable registry must not abort the others. Skipping the upsert
+        # also keeps that source's existing records active.
+        try:
+            records = [normalize(item) for item in fetch()]
+        except (requests.RequestException, ValueError) as exc:
+            logger.warning("Harvest from %s failed: %s", source, exc)
+            stats[source] = {"error": str(exc)}
             continue
 
         stats[source] = _upsert_ontologies(records, source)

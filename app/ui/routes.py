@@ -35,8 +35,9 @@ def index(
     if q:
         like = f"%{q}%"
         query = query.where(or_(Ontology.title.ilike(like), Ontology.description.ilike(like)))
-    ontologies = list(db.scalars(query.limit(200)))
-    sources = list({o.source for o in ontologies})
+    ontologies = list(db.scalars(query.order_by(Ontology.title).limit(200)))
+    # Ask the database, so the filter offers every source and not only those on this page.
+    sources = db.scalars(select(Ontology.source).distinct()).all()
     return templates.TemplateResponse(
         "index.html",
         {
